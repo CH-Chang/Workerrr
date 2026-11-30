@@ -1,146 +1,74 @@
 import { CookieJar } from 'tough-cookie'
-import { BMS_BASE_URL } from './share.mjs'
+import { PUNCH_BASE_URL } from './share.mjs'
 import * as requests from '../../../utils/requests.mjs'
-import qs from 'qs'
 import dayjs from 'dayjs'
 
-const errorCodes = [
-	'error_1',
-	'error_3',
-	'error_10',
-	'error_99',
-	'error_001',
-	'error_002',
-	'error_003',
-]
-
-const errorCodeDescMap: Record<string, string> = {
-	error_1: '登入驗證失效，請重新登入EIP',
-	error_3: '請使用主身分員編',
-	error_10: '通知您已無法透過app或網頁登打出勤紀錄。每日出勤記錄請至內湖大樓洽HR窗口Peggy(# 7335)，進行紙本出勤登記。',
-	error_99: '執行失敗',
-	error_001: '無班別資料',
-	error_002: '非開放時間',
-	error_003: '每日只能執行一次',
+interface ApiResponse<T> {
+	statusCode: string
+	statusMsg: string | null
+	clientResponse: T | null
 }
 
-interface QueryResponse {
-	errCde: number,
-	errMsg: string
-	responses: Array<{
-		errorCode: string,
-		openTimeS: string,
-		openTimeE: string,
-		sysDate: number,
-		queryDate: string,
-		userLocation: string,
-		queryList: Array<{
-			punchDate: string,
-			weekDay: string,
-			timeS: string | undefined,
-			timeE: string | undefined,
-			isWF: string | undefined,
-			locationType: string | undefined
-			location: string | undefined
-		}>
-		DayCountTime: Array<{
-			punchTimeArea: string,
-			countTime: number
-		}>
-		punchLocationBu: Array<{
-			value: string
-		}>
-		punchLocation: Array<{
-			value: string
-		}>
-	}>
+interface SearchResponse {
+	minStartTime: number
+	maxStartTime: number
+	punchLog: { punchTimeS?: string } | null
+	userLocation: string | null
+	DayCountTime: Array<{ punchTimeArea: string, countTime: string }> | null
 }
 
-
-interface SaveResponse {
-	errCde: number,
-	errMsg: string
+const headers = {
+	'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+	'Content-Type': 'application/json; charset=utf-8'
 }
 
-const query = async (jar: CookieJar, account: string, guid: string): Promise<{ success: boolean, location: string | null, errorCode: string | null }> => {
-	const now = dayjs()
-	const year = now.year().toString()
-	const month = (now.month() + 1).toString()
-
-	const url = `${BMS_BASE_URL}/bms2/service/hr.punchQuery`
-
-	const data = qs.stringify({
-		userid: account,
-		guid: guid,
-		year: year,
-		month: month,
-	})
-
-	const headers = {
-		'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-		'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-		'Referer': `https://bms.systex.com/bms2/service/app.login?userid=${account}&menuid=193&hash=${guid}`
-	}
-
-	const response = await requests.post(jar, url, data, headers)
-	if (response.status !== 200) return { success: false, location: null, errorCode: null }
-
-	const responseText = await response.text()
-	const parsed = JSON.parse(responseText) as QueryResponse
-	if (parsed.errCde !== 0) return { success: false, location: null, errorCode: null }
-
-	return { success: true, location: parsed.responses[0].userLocation, errorCode: parsed.responses[0].errorCode }
+const call = async <T,>(jar: CookieJar, path: string, clientRequest: Record<string, unknown>): Promise<ApiResponse<T> | null> => {
+	const response = await requests.post(jar, `${PUNCH_BASE_URL}${path}`, JSON.stringify({ clientRequest }), headers)
+	if (response.status !== 200) return null
+	return await response.json() as ApiResponse<T>
 }
 
-const doPunch = async (jar: CookieJar, account: string, guid: string, location: string): Promise<{ success: boolean }> => {
-	const now = dayjs()
-	const weekDay = now.day().toString()
+// 伺服器時間以台北時區計，換算成當日分鐘數
+const taipeiMinuteOfDay = (ms: number): number => {
+	const d = new Date(ms + 8 * 60 * 60 * 1000)
+	return d.getUTCHours() * 60 + d.getUTCMinutes()
+}
 
-	const url = `${BMS_BASE_URL}/bms2/service/hr.punchSave`
-
-	const data = qs.stringify({
-		userid: account,
-		guid: guid,
-		hours: '9',
-		minutes: weekDay,
-		locationF: '工作地點',
-		locationS: location,
-		appName: 'eip',
-	})
-
-	const headers = {
-		'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-		'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-	}
-
-	const response = await requests.post(jar, url, data, headers)
-	if (response.status !== 200) return { success: false }
-
-	const responseText = await response.text()
-	const parsed = JSON.parse(responseText) as SaveResponse
-	if (parsed.errCde !== 0) return { success: false }
-
-	return { success: true }
+// 沿用舊行為：09:0X，X 為星期幾，避免每天固定同一時間；並限制在可打卡區間內
+const pickStartTime = (search: SearchResponse): { hours: number, minutes: number } => {
+	const min = taipeiMinuteOfDay(search.minStartTime)
+	const max = taipeiMinuteOfDay(search.maxStartTime)
+	const target = Math.min(Math.max(9 * 60 + dayjs().day(), min), max)
+	return { hours: Math.floor(target / 60), minutes: target % 60 }
 }
 
 export const punch = async (jar: CookieJar, account: string, guid: string): Promise<{ success: boolean, memo: string }> => {
-	const { success: querySuccess, location, errorCode } = await query(jar, account, guid)
-	if (!querySuccess) {
-		return { success: false, memo: 'BMS查詢失敗' }
+	const base = { userId: account, guid: guid, appName: 'eip' }
+
+	const search = await call<SearchResponse>(jar, '/internal-api/api/attendance/search/v1', { ...base, year: '', month: '' })
+	if (search === null) return { success: false, memo: 'BMS查詢失敗' }
+	if (search.statusCode !== '0000' || search.clientResponse === null) {
+		return { success: false, memo: `BMS查詢失敗(${search.statusCode})${search.statusMsg ? ': ' + search.statusMsg : ''}` }
 	}
 
-	if (typeof location !== 'string') {
-		return { success: false, memo: 'BMS回傳非法的用戶打卡地點' }
-	}
+	const data = search.clientResponse
+	if (data.punchLog?.punchTimeS) return { success: false, memo: '每日只能執行一次' }
+	if (search.statusMsg) return { success: false, memo: search.statusMsg }
+	if (typeof data.userLocation !== 'string' || data.userLocation === '') return { success: false, memo: 'BMS回傳非法的用戶打卡地點' }
 
-	if (errorCodes.includes(errorCode ?? '')) {
-		const memo = errorCodeDescMap[errorCode as string] ?? 'unknown error code'
-		return { success: false, memo: memo }
-	}
+	const { hours, minutes } = pickStartTime(data)
 
-	const { success: doPunchSuccess } = await doPunch(jar, account, guid, location)
-	if (!doPunchSuccess) {
-		return { success: false, memo: '打卡失敗' }
+	const save = await call<unknown>(jar, '/internal-api/api/attendance/punch/v1', {
+		...base,
+		hours: hours,
+		minutes: minutes,
+		locationF: '工作地點',
+		locationS: data.userLocation,
+		textFields: ''
+	})
+	if (save === null) return { success: false, memo: '打卡失敗' }
+	if (save.statusCode !== '0000') {
+		return { success: false, memo: `打卡失敗(${save.statusCode})${save.statusMsg ? ': ' + save.statusMsg : ''}` }
 	}
 
 	return { success: true, memo: '' }
