@@ -3,12 +3,14 @@ import { systemPunchTask } from '@workerrr/core';
 import { showNotification } from '../utils/notification.mjs';
 import { decode } from '../utils/base64.mjs';
 import { loadConfig } from '../utils/config.mjs';
+import { notifyIfUpdateAvailable } from '../utils/update.mjs';
 
 
 export const punchInCommand = new Command('punchIn')
   .description('Execute punch in task')
   .option('-t, --target <target>', 'Punch in target', '')
   .action(async (options) => {
+    const updateCheck = notifyIfUpdateAvailable();
     try {
 			if (options.target !== 'systex') {
 				throw new Error(`不支援的打卡目標: ${options.target}`);
@@ -30,9 +32,11 @@ export const punchInCommand = new Command('punchIn')
 			} else {
 				showNotification({ title: 'Workerrr - 打卡失敗', message: result.punchInMemo });
 			}
+			await updateCheck;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : '未知錯誤';
       showNotification({ title: 'Workerrr - 打卡失敗', message: errorMessage });
+      await updateCheck;
       process.exit(1);
     }
   });

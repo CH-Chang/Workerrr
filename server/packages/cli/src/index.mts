@@ -5,6 +5,7 @@ import { configCommand } from './commands/config.mjs';
 import { punchInCommand } from './commands/punchIn.mjs';
 import { tcsCommand } from './commands/tcs.mjs';
 import { configureLoggerFromEnv } from '@workerrr/core';
+import { currentVersion } from './utils/update.mjs';
 
 configureLoggerFromEnv();
 
@@ -13,7 +14,7 @@ const program = new Command();
 program
   .name('workerrr')
   .description('Workerrr CLI')
-  .version('1.0.0');
+  .version(currentVersion);
 
 program.addCommand(configCommand);
 program.addCommand(punchInCommand);
