@@ -1,5 +1,11 @@
 # @workerrr/core
 
+## 1.1.2
+
+### Patch Changes
+
+- f6c168e: fix kicking out a duplicate eip login and add a configurable logger
+
 ## 1.1.1
 
 ### Patch Changes
