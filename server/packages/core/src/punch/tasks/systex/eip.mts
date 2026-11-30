@@ -4,6 +4,9 @@ import urlParse from 'url-parse'
 import qs from 'qs'
 import * as requests from '../../../utils/requests.mjs'
 import * as cheerio from 'cheerio'
+import { createLogger } from '../../../utils/logger.mjs'
+
+const logger = createLogger('eip')
 
 const prepareLoginData = async (jar: CookieJar, punchInAccount: string, punchInPassword: string): Promise<string> => {
 	const response = await requests.get(jar, `${EIP_BASE_URL}/UOF/Login.aspx?ReturnUrl=/UOF/`, { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36' })
@@ -83,6 +86,7 @@ const prepareAuthHeaders = (): Record<string, string> => {
 	}
 }
 
+// 不可帶 ddlCulture，否則會被 EIP 事件驗證拒絕
 const prepareOverLoginData = async (jar: CookieJar, loginData: string, loginResponseText: string): Promise<string> => {
 	const parsed = qs.parse(loginData, { ignoreQueryPrefix: true })
 
@@ -95,7 +99,6 @@ const prepareOverLoginData = async (jar: CookieJar, loginData: string, loginResp
 	const viewStateGenerator = 'C873A585'
 	const viewStateEncrypted = ''
 	const eventValidation = new RegExp('__EVENTVALIDATION\\|([^|]+)').exec(loginResponseText)?.[1]
-	const ddlCulture = 'zh-TW'
 	const txtAccount = parsed['txtAccount'] as string
 	const txtPwd = ''
 	const txtAccount2 = ''
@@ -116,7 +119,6 @@ const prepareOverLoginData = async (jar: CookieJar, loginData: string, loginResp
 		'__VIEWSTATEGENERATOR': viewStateGenerator,
 		'__VIEWSTATEENCRYPTED': viewStateEncrypted,
 		'__EVENTVALIDATION': eventValidation,
-		'ddlCulture': ddlCulture,
 		'txtAccount': txtAccount,
 		'txtPwd': txtPwd,
 		'txtAccount2': txtAccount2,
@@ -150,6 +152,16 @@ const login = async (jar: CookieJar, punchInAccount: string, punchInPassword: st
 
 	if (!loginResponseText.includes('Authentication.aspx'))
 	{
+		if (/captchaImage|Captcha\.aspx|txtCaptcha/i.test(loginResponseText)) {
+			return { success: false, memo: 'EIP要求輸入圖形驗證碼(可能登入失敗太多次)，請先到EIP網頁登入一次後再試' }
+		}
+
+		const repeat = /openRepeatLoginDialog\('([^']*)',\s*'([^']*)'\)/.exec(loginResponseText)
+		if (repeat === null) {
+			return { success: false, memo: 'EIP登入失敗，請確認帳號密碼' }
+		}
+		logger.info('帳號已在其他裝置登入，嘗試踢除', { ip: repeat[1], time: repeat[2] })
+
 		const overLoginData = await prepareOverLoginData(jar, loginData, loginResponseText)
 		const overLoginHeaders = prepareOverLoginHeaders()
 		const overLoginResponse = await requests.post(jar, `${EIP_BASE_URL}/UOF/Login.aspx?ReturnUrl=/UOF`, overLoginData, overLoginHeaders)
@@ -160,14 +172,16 @@ const login = async (jar: CookieJar, punchInAccount: string, punchInPassword: st
 		}
 
 		if (!overLoginResponseText.includes('Authentication.aspx')) {
-			return { success: false, memo: 'EIP重複登入回傳失敗' }
+			logger.warn('踢除失敗', { error: /\|error\|(\d+)\|/.exec(overLoginResponseText)?.[1] })
+			return { success: false, memo: `EIP帳號已在其他裝置登入(IP ${repeat[1]}，${repeat[2]})，自動踢除失敗，請先登出該裝置的EIP後再試` }
 		}
+		logger.info('踢除成功')
 	}
 
 	const authHeaders = prepareAuthHeaders()
 	const authResponse = await requests.get(jar, `${EIP_BASE_URL}/UOF/Login/Authentication.aspx`, authHeaders)
 	if (authResponse.status !== 302) {
-		return { success: false, memo: 'EIP授權回傳非302的狀態碼' }
+		return { success: false, memo: `EIP授權回傳非302的狀態碼(${authResponse.status})` }
 	}
 
 	return { success: true, memo: '' }

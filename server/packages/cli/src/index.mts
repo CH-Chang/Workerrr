@@ -4,6 +4,9 @@ import { Command } from 'commander';
 import { configCommand } from './commands/config.mjs';
 import { punchInCommand } from './commands/punchIn.mjs';
 import { tcsCommand } from './commands/tcs.mjs';
+import { configureLoggerFromEnv } from '@workerrr/core';
+
+configureLoggerFromEnv();
 
 const program = new Command();
 

@@ -10,6 +10,8 @@ import {
 } from './punch/tasks/tcs.mjs'
 
 export { PunchInTask } from './punch/share.mjs'
+export { configureLogger, configureLoggerFromEnv, createLogger, formatLogRecord, stdioSink, fileSink } from './utils/logger.mjs'
+export type { Logger, LogLevel, LogRecord, LogSink } from './utils/logger.mjs'
 export { 
     systemPunchTask, 
     getUnsubmittedReports,

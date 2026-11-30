@@ -7,13 +7,14 @@ import * as cheerio from 'cheerio'
 
 const prepareHomeHeaders = (): Record<string, string> => {
 	return {
-		'User-Agent': 'Mozilla/5.0 (Windows NT 10.0 Win64 x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36'
+		'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
 	}
 }
 
-const prepareBMSSSOData = async (jar: CookieJar): Promise<string> => {
+const prepareBMSSSOData = async (jar: CookieJar): Promise<string | null> => {
 	const homeHeaders = prepareHomeHeaders()
 	const homeResponse = await requests.get(jar, `${EIP_BASE_URL}/UOF/Homepage.aspx`, homeHeaders)
+	if (homeResponse.status === 302) return null
 
 	const content = await homeResponse.text()
 
@@ -61,13 +62,14 @@ const prepareBMSSSOData = async (jar: CookieJar): Promise<string> => {
 
 const prepareBMSSSOHeaders = (): Record<string, string> => {
 	return {
-		'User-Agent': 'Mozilla/5.0 (Windows NT 10.0 Win64 x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36',
+		'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
 		'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
 	}
 }
 
 const login = async (jar: CookieJar): Promise<{ success: boolean, memo: string, guid: string }> => {
 	const bmsSSOData = await prepareBMSSSOData(jar)
+	if (bmsSSOData === null) return { success: false, memo: 'EIP首頁被導回登入頁，EIP登入未生效', guid: '' }
 	const bmsSSOHeaders = prepareBMSSSOHeaders()
 	const bmsSSOResponse = await requests.post(jar, `${EIP_BASE_URL}/UOF/Homepage.aspx`, bmsSSOData, bmsSSOHeaders)
 	if (bmsSSOResponse.status !== 200) return { success: false, memo: `BMS登入回傳非200的狀態碼(${bmsSSOResponse.status})`, guid: '' }

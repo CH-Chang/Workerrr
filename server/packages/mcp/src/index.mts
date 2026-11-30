@@ -12,6 +12,10 @@ import {
   ListToolsRequestSchema
 } from '@modelcontextprotocol/sdk/types.js';
 import { zodToJsonSchema } from 'zod-to-json-schema';
+import { configureLoggerFromEnv } from '@workerrr/core';
+
+// stdout 是 MCP 協定通道，log 只能走 stderr 或檔案
+configureLoggerFromEnv({ ...process.env, WORKERRR_LOG_STDIO: 'stderr' });
 
 const registerTool = (module: any) => ({
   name: module.name,

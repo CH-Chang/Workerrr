@@ -2,6 +2,9 @@ import { CookieJar } from 'tough-cookie'
 import { PUNCH_BASE_URL } from './share.mjs'
 import * as requests from '../../../utils/requests.mjs'
 import dayjs from 'dayjs'
+import { createLogger } from '../../../utils/logger.mjs'
+
+const logger = createLogger('punch')
 
 interface ApiResponse<T> {
 	statusCode: string
@@ -28,13 +31,12 @@ const call = async <T,>(jar: CookieJar, path: string, clientRequest: Record<stri
 	return await response.json() as ApiResponse<T>
 }
 
-// 伺服器時間以台北時區計，換算成當日分鐘數
 const taipeiMinuteOfDay = (ms: number): number => {
 	const d = new Date(ms + 8 * 60 * 60 * 1000)
 	return d.getUTCHours() * 60 + d.getUTCMinutes()
 }
 
-// 沿用舊行為：09:0X，X 為星期幾，避免每天固定同一時間；並限制在可打卡區間內
+// 09:0X（X 為星期幾）避開固定整點，再夾在可打卡區間內
 const pickStartTime = (search: SearchResponse): { hours: number, minutes: number } => {
 	const min = taipeiMinuteOfDay(search.minStartTime)
 	const max = taipeiMinuteOfDay(search.maxStartTime)
@@ -47,6 +49,7 @@ export const punch = async (jar: CookieJar, account: string, guid: string): Prom
 
 	const search = await call<SearchResponse>(jar, '/internal-api/api/attendance/search/v1', { ...base, year: '', month: '' })
 	if (search === null) return { success: false, memo: 'BMS查詢失敗' }
+	logger.info('查詢打卡狀態', { status: search.statusCode, message: search.statusMsg, punched: Boolean(search.clientResponse?.punchLog?.punchTimeS) })
 	if (search.statusCode !== '0000' || search.clientResponse === null) {
 		return { success: false, memo: `BMS查詢失敗(${search.statusCode})${search.statusMsg ? ': ' + search.statusMsg : ''}` }
 	}
@@ -57,6 +60,7 @@ export const punch = async (jar: CookieJar, account: string, guid: string): Prom
 	if (typeof data.userLocation !== 'string' || data.userLocation === '') return { success: false, memo: 'BMS回傳非法的用戶打卡地點' }
 
 	const { hours, minutes } = pickStartTime(data)
+	logger.info('送出打卡', { start: `${hours}:${String(minutes).padStart(2, '0')}`, location: data.userLocation })
 
 	const save = await call<unknown>(jar, '/internal-api/api/attendance/punch/v1', {
 		...base,
@@ -66,6 +70,7 @@ export const punch = async (jar: CookieJar, account: string, guid: string): Prom
 		locationS: data.userLocation,
 		textFields: ''
 	})
+	logger.info('打卡結果', { status: save?.statusCode, message: save?.statusMsg })
 	if (save === null) return { success: false, memo: '打卡失敗' }
 	if (save.statusCode !== '0000') {
 		return { success: false, memo: `打卡失敗(${save.statusCode})${save.statusMsg ? ': ' + save.statusMsg : ''}` }
