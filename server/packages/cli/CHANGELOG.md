@@ -1,5 +1,13 @@
 # @workerrr/cli
 
+## 1.1.1
+
+### Patch Changes
+
+- 7c17ba6: fix punch in after systex moved to punch.systex.com
+- Updated dependencies [7c17ba6]
+  - @workerrr/core@1.1.1
+
 ## 1.1.0
 
 ### Minor Changes

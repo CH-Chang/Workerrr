@@ -1,5 +1,12 @@
 # @workerrr/cloudflare-serverless
 
+## 1.1.1
+
+### Patch Changes
+
+- Updated dependencies [7c17ba6]
+  - @workerrr/core@1.1.1
+
 ## 1.1.0
 
 ### Patch Changes
