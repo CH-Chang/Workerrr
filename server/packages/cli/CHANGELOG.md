@@ -1,5 +1,11 @@
 # @workerrr/cli
 
+## 1.1.3
+
+### Patch Changes
+
+- 868e490: notify when a newer cli is published to npm
+
 ## 1.1.2
 
 ### Patch Changes
