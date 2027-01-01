@@ -1,5 +1,16 @@
 # @workerrr/mcp
 
+## 1.2.0
+
+### Minor Changes
+
+- 39a0e82: upgrade dependencies to their latest versions; the cli now needs node 22.22.2+, 24.15+ or 26+
+
+### Patch Changes
+
+- Updated dependencies [39a0e82]
+  - @workerrr/core@1.2.0
+
 ## 1.1.2
 
 ### Patch Changes
