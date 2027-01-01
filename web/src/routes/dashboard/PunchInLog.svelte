@@ -82,36 +82,42 @@
 						</Collapsible.Trigger>
 					</div>
 					<Collapsible.Content
-						transition={slide}
+						forceMount
 						class="flex flex-col gap-3 bg-zinc-200 mt-2 rounded-lg px-4 py-4"
 					>
-						<div class="flex flex-row w-full items-center">
-							<div class="flex-1">
-								<p class="text-stone-800 text-sm">
-									打卡項目 - {punchInLog.punchInType.toUpperCase()}
-								</p>
-							</div>
-							<div class="flex-1">
-								<p class="text-stone-800 text-sm">打卡帳號 - {punchInLog.punchInAccount}</p>
-							</div>
-						</div>
-						<div class="flex flex-row w-full items-center">
-							<div class="flex-1">
-								<p class="text-stone-800 text-sm">
-									打卡狀態 - {punchInLog.punchInStatus === 'Success' ? '已成功' : '未成功'}
-								</p>
-							</div>
-							<div class="flex-1">
-								<p class="text-stone-800 text-sm">
-									狀態細節 - {punchInLog.punchInMemo === '' ? '無' : punchInLog.punchInMemo}
-								</p>
-							</div>
-						</div>
-						<div class="flex flex-row w-full items-center">
-							<div class="flex-1">
-								<p class="text-stone-800 text-sm">打卡時間 - {punchInLog.punchInDatetime}</p>
-							</div>
-						</div>
+						{#snippet child({ props, open })}
+							{#if open}
+								<div {...props} transition:slide>
+									<div class="flex flex-row w-full items-center">
+										<div class="flex-1">
+											<p class="text-stone-800 text-sm">
+												打卡項目 - {punchInLog.punchInType.toUpperCase()}
+											</p>
+										</div>
+										<div class="flex-1">
+											<p class="text-stone-800 text-sm">打卡帳號 - {punchInLog.punchInAccount}</p>
+										</div>
+									</div>
+									<div class="flex flex-row w-full items-center">
+										<div class="flex-1">
+											<p class="text-stone-800 text-sm">
+												打卡狀態 - {punchInLog.punchInStatus === 'Success' ? '已成功' : '未成功'}
+											</p>
+										</div>
+										<div class="flex-1">
+											<p class="text-stone-800 text-sm">
+												狀態細節 - {punchInLog.punchInMemo === '' ? '無' : punchInLog.punchInMemo}
+											</p>
+										</div>
+									</div>
+									<div class="flex flex-row w-full items-center">
+										<div class="flex-1">
+											<p class="text-stone-800 text-sm">打卡時間 - {punchInLog.punchInDatetime}</p>
+										</div>
+									</div>
+								</div>
+							{/if}
+						{/snippet}
 					</Collapsible.Content>
 				</Collapsible.Root>
 			{/each}
@@ -121,61 +127,61 @@
 		<Pagination.Root
 			count={$punchInLogStore.count}
 			perPage={$punchInLogStore.pageCount}
-			let:pages
-			let:range
 			onPageChange={handlePageChange}
 		>
-			<div class="flex items-center">
-				<Pagination.PrevButton
-					class="mr-[10px] flex size-8 items-center justify-center bg-stone-800 rounded-xl"
-				>
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						viewBox="0 0 24 24"
-						fill="currentColor"
-						class="size-4 text-zinc-200"
+			{#snippet children({ pages, range })}
+				<div class="flex items-center">
+					<Pagination.PrevButton
+						class="mr-[10px] flex size-8 items-center justify-center bg-stone-800 rounded-xl"
 					>
-						<path
-							fill-rule="evenodd"
-							d="M7.72 12.53a.75.75 0 0 1 0-1.06l7.5-7.5a.75.75 0 1 1 1.06 1.06L9.31 12l6.97 6.97a.75.75 0 1 1-1.06 1.06l-7.5-7.5Z"
-							clip-rule="evenodd"
-						/>
-					</svg>
-				</Pagination.PrevButton>
-				<div class="flex items-center gap-2.5">
-					{#each pages as page (page.key)}
-						{#if page.type === 'ellipsis'}
-							<div class="text-sm text-stone-800">...</div>
-						{:else}
-							<Pagination.Page
-								{page}
-								class="flex size-8 items-center justify-center rounded-xl text-stone-800"
-							>
-								{page.value}
-							</Pagination.Page>
-						{/if}
-					{/each}
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							class="size-4 text-zinc-200"
+						>
+							<path
+								fill-rule="evenodd"
+								d="M7.72 12.53a.75.75 0 0 1 0-1.06l7.5-7.5a.75.75 0 1 1 1.06 1.06L9.31 12l6.97 6.97a.75.75 0 1 1-1.06 1.06l-7.5-7.5Z"
+								clip-rule="evenodd"
+							/>
+						</svg>
+					</Pagination.PrevButton>
+					<div class="flex items-center gap-2.5">
+						{#each pages as page (page.key)}
+							{#if page.type === 'ellipsis'}
+								<div class="text-sm text-stone-800">...</div>
+							{:else}
+								<Pagination.Page
+									{page}
+									class="flex size-8 items-center justify-center rounded-xl text-stone-800"
+								>
+									{page.value}
+								</Pagination.Page>
+							{/if}
+						{/each}
+					</div>
+					<Pagination.NextButton
+						class="ml-[10px] flex size-8 items-center justify-center bg-stone-800 rounded-xl"
+					>
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							class="size-4 text-zinc-200"
+						>
+							<path
+								fill-rule="evenodd"
+								d="M16.28 11.47a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 0 1-1.06-1.06L14.69 12 7.72 5.03a.75.75 0 0 1 1.06-1.06l7.5 7.5Z"
+								clip-rule="evenodd"
+							/>
+						</svg>
+					</Pagination.NextButton>
 				</div>
-				<Pagination.NextButton
-					class="ml-[10px] flex size-8 items-center justify-center bg-stone-800 rounded-xl"
-				>
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						viewBox="0 0 24 24"
-						fill="currentColor"
-						class="size-4 text-zinc-200"
-					>
-						<path
-							fill-rule="evenodd"
-							d="M16.28 11.47a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 0 1-1.06-1.06L14.69 12 7.72 5.03a.75.75 0 0 1 1.06-1.06l7.5 7.5Z"
-							clip-rule="evenodd"
-						/>
-					</svg>
-				</Pagination.NextButton>
-			</div>
-			<p class="text-center text-sm text-stone-800 mt-2">
-				目前顯示第 {range.start} - {range.end} 筆項目
-			</p>
+				<p class="text-center text-sm text-stone-800 mt-2">
+					目前顯示第 {range.start} - {range.end} 筆項目
+				</p>
+			{/snippet}
 		</Pagination.Root>
 	</div>
 </div>

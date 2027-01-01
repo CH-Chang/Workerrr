@@ -28,15 +28,14 @@
     "access": "public"
   },
   "devDependencies": {
-    "@types/node": "^22.18.9",
+    "@types/node": "^26.6.12",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.20.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@workerrr/core": "workspace:*",
-    "dayjs": "^1.11.18",
-    "zod": "^3.25.76",
-    "zod-to-json-schema": "^3.24.6"
+    "dayjs": "^1.11.23",
+    "zod": "^4.6.7"
   }
 }

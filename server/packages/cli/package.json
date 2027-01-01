@@ -28,18 +28,18 @@
     "access": "public"
   },
   "devDependencies": {
-    "@types/node": "^22.18.9",
+    "@types/node": "^26.6.12",
     "@types/node-notifier": "^8.0.5",
     "@types/prompts": "^2.4.9",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
     "@workerrr/core": "workspace:*",
-    "commander": "^14.0.1",
-    "dayjs": "^1.11.20",
-    "node-notifier": "^10.0.1",
+    "commander": "^15.1.0",
+    "dayjs": "^1.11.23",
+    "node-notifier": "^12.1.0",
     "prompts": "^2.4.2",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   }
 }

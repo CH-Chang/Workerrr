@@ -1,4 +1,4 @@
-import { PUBLIC_RSA_PUBLIC_KEY } from '$env/static/public'
+import { PUBLIC_RSA_PUBLIC_KEY } from '$app/env/public'
 
 export const encrypt = async (plaintext: string) => {
 	const publicKey = PUBLIC_RSA_PUBLIC_KEY

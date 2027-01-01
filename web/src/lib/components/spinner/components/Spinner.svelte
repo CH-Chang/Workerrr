@@ -3,18 +3,20 @@
 	import { fade } from 'svelte/transition';
 	import { createSpinnerStore } from '../store/';
 
-	const state = createSpinnerStore();
+	const spinnerStore = createSpinnerStore();
 </script>
 
-<Dialog.Root open={$state.spinners.length > 0}>
+<Dialog.Root open={$spinnerStore.spinners.length > 0}>
 	<Dialog.Portal>
-		<Dialog.Overlay
-			transition={fade}
-			transitionConfig={{ duration: 150 }}
-			class="fixed z-50 inset-0 bg-black/60"
-		/>
+		<Dialog.Overlay forceMount class="fixed z-50 inset-0 bg-black/60">
+			{#snippet child({ props, open })}
+				{#if open}
+					<div {...props} transition:fade={{ duration: 150 }}></div>
+				{/if}
+			{/snippet}
+		</Dialog.Overlay>
 		<Dialog.Content
-			class="flex flex-col gap-2 fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%] z-50 min-w-md min-h-md bg-stone-800 px-8 py-6 rounded-2xl"
+			class="flex flex-col gap-2 fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%] z-50 bg-stone-800 px-8 py-6 rounded-2xl"
 		>
 			<div class="flex flex-col items-center justify-center bg-stone-800 rounded-xl px-6 py-6">
 				<div>
@@ -37,8 +39,8 @@
 				</div>
 				<div class="mt-4">
 					<p class="text-zinc-200 text-md font-noto">
-                        {#if typeof $state.spinners[0].message !== 'undefined'}
-                            {$state.spinners[0].message}
+                        {#if typeof $spinnerStore.spinners[0]?.message !== 'undefined'}
+                            {$spinnerStore.spinners[0]?.message}
 						{:else}
 							打工人處理中
 						{/if}
