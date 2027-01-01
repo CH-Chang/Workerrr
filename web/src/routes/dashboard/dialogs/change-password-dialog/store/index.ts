@@ -1,10 +1,10 @@
-import type { ApplyOtpResponse } from '$lib/models/v1/punchIn'
+import type { ApplyOtpResponse } from '#lib/models/v1/punchIn.ts'
 import { writable, get } from 'svelte/store'
-import { applyOtp, changePassword } from '$lib/apis/v1/punchIn'
-import { createMessageBoxStore } from '$lib/components/message-box/store'
-import { createSpinnerStore } from '$lib/components/spinner/store'
+import { applyOtp, changePassword } from '#lib/apis/v1/punchIn.ts'
+import { createMessageBoxStore } from '#lib/components/message-box/store/index.ts'
+import { createSpinnerStore } from '#lib/components/spinner/store/index.ts'
 import { isAxiosError } from 'axios'
-import { encrypt } from '$lib/utils/rsa'
+import { encrypt } from '#lib/utils/rsa.ts'
 
 export interface ChangePasswordDialogState {
     show: boolean
@@ -36,6 +36,7 @@ const store = writable<ChangePasswordDialogState>(initState)
 export function createChangePasswordDialogStore() {
     return {
         subscribe: store.subscribe,
+        set: store.set,
         show: (punchInId: number) => store.update(s => ({ ...s, punchInId, show: true })),
         reset: () => {
             const state = get(store)

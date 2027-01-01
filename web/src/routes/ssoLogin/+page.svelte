@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import { ssoLogin } from '$lib/apis/v1/member';
-	import { createMessageBoxStore } from '$lib/components/message-box/store';
+	import { ssoLogin } from '#lib/apis/v1/member.ts';
+	import { createMessageBoxStore } from '#lib/components/message-box/store/index.ts';
 	import { isAxiosError } from 'axios';
-	import type { SSOLoginResponse } from '$lib/models/v1/member';
+	import type { SSOLoginResponse } from '#lib/models/v1/member.ts';
 
 	const messageBoxStore = createMessageBoxStore();
 
 	onMount(async () => {
-		const token = $page.url.searchParams.get('token');
+		const token = page.url.searchParams.get('token');
 		if (token === null) {
 			goto('/404')
 			return;

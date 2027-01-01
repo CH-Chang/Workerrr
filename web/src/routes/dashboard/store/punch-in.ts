@@ -1,10 +1,10 @@
-import type { GetPunchInsResponse } from '$lib/models/v1/punchIn'
-import { cancelPunchIn, getPunchIns } from '$lib/apis/v1/punchIn'
+import type { GetPunchInsResponse } from '#lib/models/v1/punchIn.ts'
+import { cancelPunchIn, getPunchIns } from '#lib/apis/v1/punchIn.ts'
 import { isAxiosError } from 'axios'
 import { writable } from 'svelte/store'
-import { createMessageBoxStore } from '$lib/components/message-box/store'
+import { createMessageBoxStore } from '#lib/components/message-box/store/index.ts'
 import dayjs from 'dayjs'
-import { createSpinnerStore } from '$lib/components/spinner/store'
+import { createSpinnerStore } from '#lib/components/spinner/store/index.ts'
 
 export interface PunchIn {
     punchInId: number

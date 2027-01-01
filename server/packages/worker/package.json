@@ -11,27 +11,27 @@
     "cf-typegen": "wrangler types"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20240722.0",
+    "@cloudflare/workers-types": "^5.20261229.1",
     "@types/async-lock": "^1.4.2",
-    "@types/mustache": "^4.2.5",
-    "@types/qs": "^6.9.15",
-    "typescript": "^5.5.2",
-    "wrangler": "^3.70.0"
+    "@types/mustache": "^4.2.6",
+    "@types/qs": "^6.15.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   },
   "dependencies": {
-    "@hono/swagger-ui": "^0.4.0",
-    "@hono/zod-openapi": "^0.15.3",
-    "@tsndr/cloudflare-worker-jwt": "^2.5.3",
+    "@hono/swagger-ui": "^0.6.6",
+    "@hono/zod-openapi": "^1.8.0",
+    "@tsndr/cloudflare-worker-jwt": "^4.0.0",
     "@workerrr/core": "workspace:*",
-    "async-lock": "^1.4.1",
-    "dayjs": "^1.11.12",
-    "hono": "^4.5.1",
+    "async-lock": "^1.6.0",
+    "dayjs": "^1.11.23",
+    "hono": "^5.0.7",
     "https": "^1.0.0",
     "mustache": "^4.2.0",
-    "nanoid": "^5.0.7",
-    "p-limit": "^3.1.0",
-    "qs": "^6.12.3",
-    "resend": "^3.5.0",
-    "zod": "^3.23.8"
+    "nanoid": "^6.0.2",
+    "p-limit": "^7.3.3",
+    "qs": "^6.17.2",
+    "resend": "^6.51.3",
+    "zod": "^4.6.7"
   }
 }

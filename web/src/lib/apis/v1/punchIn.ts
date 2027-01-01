@@ -1,6 +1,6 @@
 import axios from './base'
 import { type ApplyOtpResponse, type GetPunchInLogsResponse, type GetPunchInsResponse } from '../../models/v1/punchIn'
-import { type Response } from '$lib/models/v1/base'
+import { type Response } from '#lib/models/v1/base.ts'
 
 export const getPunchIns = async () => await axios.get<GetPunchInsResponse>('/punchIn')
 export const getPunchInLogs = async (page: number, pageCount: number) => await axios.get<GetPunchInLogsResponse>('/punchIn/log', { params: { page, pageCount } })

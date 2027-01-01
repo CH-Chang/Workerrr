@@ -2,64 +2,65 @@
 	import { Dialog, Label, Button } from 'bits-ui';
 	import { fade } from 'svelte/transition';
 	import { createChangePasswordDialogStore } from '../store/';
-	import { createMessageBoxStore } from '$lib/components/message-box/store/';
+	import { createMessageBoxStore } from '#lib/components/message-box/store/index.ts';
 
-	const state = createChangePasswordDialogStore();
+	const dialogStore = createChangePasswordDialogStore();
 	const messageBoxStore = createMessageBoxStore();
 
 	const onConfirmClicked = async () => {
-		if ($state.otpKey.length <= 0) {
+		if ($dialogStore.otpKey.length <= 0) {
 			messageBoxStore.push('提示', '請申請 Email 一次性密碼', [{ text: '確認' }]);
 			return;
 		}
 
-		if ($state.otp.length <= 0) {
+		if ($dialogStore.otp.length <= 0) {
 			messageBoxStore.push('提示', '請輸入 Email 一次性密碼', [{ text: '確認' }]);
 			return;
 		}
 
-		if ($state.newPassword.length <= 0) {
+		if ($dialogStore.newPassword.length <= 0) {
 			messageBoxStore.push('提示', '請輸入新打卡密碼', [{ text: '確認' }]);
 			return;
 		}
 
-		if ($state.newPasswordCheck.length <= 0) {
+		if ($dialogStore.newPasswordCheck.length <= 0) {
 			messageBoxStore.push('提示', '請再次輸入新打卡密碼', [{ text: '確認' }]);
 			return;
 		}
 
-		if ($state.newPassword !== $state.newPasswordCheck) {
+		if ($dialogStore.newPassword !== $dialogStore.newPasswordCheck) {
 			messageBoxStore.push('提示', '請確認兩次輸入的新打卡密碼不相同', [{ text: '確認' }]);
 			return;
 		}
 
-		await state.changePassword();
+		await dialogStore.changePassword();
 	};
 
 	const onCancelClicked = () => {
-		state.reset();
+		dialogStore.reset();
 	};
 
 	const onApplyOtpClicked = async () => {
-		if ($state.otpLock) {
+		if ($dialogStore.otpLock) {
 			messageBoxStore.push('提示', '請勿頻繁申請 Email 一次性密碼', [{ text: '確認' }]);
 			return;
 		}
 
-		await state.applyOtp();
+		await dialogStore.applyOtp();
 	};
 </script>
 
-<Dialog.Root
-	open={$state.show}
-	closeOnOutsideClick={false}>
+<Dialog.Root open={$dialogStore.show}>
 	<Dialog.Portal>
-		<Dialog.Overlay
-			transition={fade}
-			transitionConfig={{ duration: 150 }}
-			class="fixed z-5 inset-0 bg-black/60"
-		/>
+		<Dialog.Overlay forceMount class="fixed z-5 inset-0 bg-black/60">
+			{#snippet child({ props, open })}
+				{#if open}
+					<div {...props} transition:fade={{ duration: 150 }}></div>
+				{/if}
+			{/snippet}
+		</Dialog.Overlay>
 		<Dialog.Content
+			interactOutsideBehavior="ignore"
 			class="z-5 flex flex-col gap-2 fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%] min-w-[80%] min-h-[20%] md:min-w-[30%] bg-slate-200 px-8 py-6 rounded-2xl"
 		>
 			<div class="flex flex-col">
@@ -78,15 +79,15 @@
 						class="w-full font-noto text-base px-2 py-1 rounded-l"
 						placeholder="請輸入 Email 一次性密碼"
 						autocomplete="off"
-						bind:value={$state.otp}
+						bind:value={$dialogStore.otp}
 					/>
 					<Button.Root
-						on:click={onApplyOtpClicked}
-						disabled={$state.otpLock}
+						onclick={onApplyOtpClicked}
+						disabled={$dialogStore.otpLock}
 						class="w-full text-base font-normal font-noto border-2 border-stone-800 text-stone-800 rounded-xl py-1 px-2 transition-all hover:bg-stone-800 hover:text-slate-200"
 					>
-						{#if $state.otpLock}
-							等待 {$state.otpCDRemaining.toString().padStart(3, '0')} 秒後重試
+						{#if $dialogStore.otpLock}
+							等待 {$dialogStore.otpCDRemaining.toString().padStart(3, '0')} 秒後重試
 						{:else}
 							申請一次性密碼
 						{/if}
@@ -102,7 +103,7 @@
 						placeholder="請輸入新打卡密碼"
 						type="password"
 						autocomplete="off"
-						bind:value={$state.newPassword}
+						bind:value={$dialogStore.newPassword}
 					/>
 				</div>
 			</div>
@@ -115,19 +116,19 @@
 						placeholder="請再次輸入新打卡密碼"
 						type="password"
 						autocomplete="off"
-						bind:value={$state.newPasswordCheck}
+						bind:value={$dialogStore.newPasswordCheck}
 					/>
 				</div>
 			</div>
 			<div class="flex w-full items-center justify-center gap-2 mt-10">
 				<Button.Root
-					on:click={onConfirmClicked}
+					onclick={onConfirmClicked}
 					class="inline-flex w-full items-center justify-center text-base font-normal font-noto border-2 border-stone-800 text-stone-800 rounded-xl py-1 transition-all hover:bg-stone-800 hover:text-slate-200"
 				>
 					確認更改
 				</Button.Root>
 				<Button.Root
-					on:click={onCancelClicked}
+					onclick={onCancelClicked}
 					class="inline-flex w-full items-center justify-center text-base font-normal font-noto border-2 border-stone-800 text-stone-800 rounded-xl py-1 transition-all hover:bg-stone-800 hover:text-slate-200"
 				>
 					取消更改

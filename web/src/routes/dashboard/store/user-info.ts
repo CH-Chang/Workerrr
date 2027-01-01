@@ -1,8 +1,8 @@
-import type { GetUserResponse } from '$lib/models/v1/member'
-import { getUser } from '$lib/apis/v1/member'
+import type { GetUserResponse } from '#lib/models/v1/member.ts'
+import { getUser } from '#lib/apis/v1/member.ts'
 import { isAxiosError } from 'axios'
 import { writable } from 'svelte/store'
-import { createMessageBoxStore } from '$lib/components/message-box/store'
+import { createMessageBoxStore } from '#lib/components/message-box/store/index.ts'
 
 export interface UserInfoState {
     name: string

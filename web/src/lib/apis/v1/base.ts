@@ -1,6 +1,6 @@
 import axios from 'axios'
 import urlJoin from 'url-join'
-import { PUBLIC_BASE_URL } from '$env/static/public'
+import { PUBLIC_BASE_URL } from '$app/env/public'
 
 const instance = axios.create({
     baseURL: urlJoin(PUBLIC_BASE_URL, '/api/v1'),

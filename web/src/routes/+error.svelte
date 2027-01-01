@@ -1,13 +1,13 @@
 <script>
 	import { goto } from '$app/navigation'
-    import { page } from '$app/stores'
+    import { page } from '$app/state'
 	import { onMount } from 'svelte'
 	import { writable } from 'svelte/store';
 
     const loaded = writable(false)
 
     onMount(() => {
-        if ($page.status === 404) goto('/404')
+        if (page.status === 404) goto('/404')
         loaded.set(true)
     })
 </script>
@@ -23,7 +23,7 @@
 	<div class="fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
 		<div class="flex flex-col justify-center items-center">
 			<h1 class="text-3xl font-noto font-bold text-zinc-200">QQ.. 打工人葛屁了！</h1>
-            <h2 class="text-medium font-noto font-bold text-zinc-200 mt-4">{$page.status} - {$page.error?.message ?? ''}</h2>
+            <h2 class="text-medium font-noto font-bold text-zinc-200 mt-4">{page.status} - {page.error?.message ?? ''}</h2>
 		</div>
 		<div class="flex flex-row items-center justify-center mt-24 gap-4">
 			<a href="/">

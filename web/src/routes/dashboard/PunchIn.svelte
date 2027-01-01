@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Tooltip, DropdownMenu } from 'bits-ui';
-	import { createMessageBoxStore } from '$lib/components/message-box/store';
+	import { createMessageBoxStore } from '#lib/components/message-box/store/index.ts';
 	import { createChangePasswordDialogStore } from './dialogs/change-password-dialog/store';
 	import { createPunchInStore } from './store/punch-in';
 	import { fade } from 'svelte/transition';
@@ -78,7 +78,7 @@
 	<div class="flex flex-row self-end gap-4">
 		<button
 			class="flex flex-row gap-2 items-center justify-center transition-all text-sm hover:text-lg active:text-base"
-			on:click={handleAddClick}
+			onclick={handleAddClick}
 		>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
@@ -96,7 +96,7 @@
 		</button>
 		<button
 			class="flex flex-row gap-2 items-center justify-center transition-all text-sm hover:text-lg active:text-base"
-			on:click={handleRefreshClick}
+			onclick={handleRefreshClick}
 		>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
@@ -145,121 +145,129 @@
 						</p>
 					</div>
 					<div class="px-2 py-2 flex flex-row justify-center items-center bg-zinc-200 rounded-lg">
-						<Tooltip.Root openDelay={0}>
-							<Tooltip.Trigger class="flex flex-row items-center justify-center gap-1">
-								{#if punchIn.punchInEnable === 'Y' && punchIn.punchInManualType === '' && punchIn.punchInStatus === ''}
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										fill="none"
-										viewBox="0 0 24 24"
-										stroke-width="1.5"
-										stroke="currentColor"
-										class="size-4"
-									>
-										<path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-										/>
-									</svg>
-									<p class="text-stone-800 text-sm ml-1">等待中</p>
-								{:else if punchIn.punchInEnable === 'Y' && punchIn.punchInManualType === '' && punchIn.punchInStatus === 'Success'}
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										fill="none"
-										viewBox="0 0 24 24"
-										stroke-width="1.5"
-										stroke="currentColor"
-										class="size-4"
-									>
-										<path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-										/>
-									</svg>
-									<p class="text-stone-800 text-sm ml-1">已成功</p>
-								{:else if punchIn.punchInEnable === 'Y' && punchIn.punchInManualType === '' && punchIn.punchInStatus === 'Failed'}
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										fill="none"
-										viewBox="0 0 24 24"
-										stroke-width="1.5"
-										stroke="currentColor"
-										class="size-4"
-									>
-										<path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
-										/>
-									</svg>
-									<p class="text-stone-800 text-sm ml-1">已失敗</p>
-								{:else if punchIn.punchInEnable === 'Y' && punchIn.punchInManualType === 'Cancel'}
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										fill="none"
-										viewBox="0 0 24 24"
-										stroke-width="1.5"
-										stroke="currentColor"
-										class="size-4"
-									>
-										<path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-										/>
-									</svg>
-									<p class="text-stone-800 text-sm ml-1">已取消</p>
-								{:else if punchIn.punchInEnable === 'N'}
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										fill="none"
-										viewBox="0 0 24 24"
-										stroke-width="1.5"
-										stroke="currentColor"
-										class="size-4"
-									>
-										<path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											d="M15.182 16.318A4.486 4.486 0 0 0 12.016 15a4.486 4.486 0 0 0-3.198 1.318M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z"
-										/>
-									</svg>
+						<Tooltip.Provider>
+							<Tooltip.Root delayDuration={0}>
+								<Tooltip.Trigger class="flex flex-row items-center justify-center gap-1">
+									{#if punchIn.punchInEnable === 'Y' && punchIn.punchInManualType === '' && punchIn.punchInStatus === ''}
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											fill="none"
+											viewBox="0 0 24 24"
+											stroke-width="1.5"
+											stroke="currentColor"
+											class="size-4"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+											/>
+										</svg>
+										<p class="text-stone-800 text-sm ml-1">等待中</p>
+									{:else if punchIn.punchInEnable === 'Y' && punchIn.punchInManualType === '' && punchIn.punchInStatus === 'Success'}
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											fill="none"
+											viewBox="0 0 24 24"
+											stroke-width="1.5"
+											stroke="currentColor"
+											class="size-4"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+											/>
+										</svg>
+										<p class="text-stone-800 text-sm ml-1">已成功</p>
+									{:else if punchIn.punchInEnable === 'Y' && punchIn.punchInManualType === '' && punchIn.punchInStatus === 'Failed'}
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											fill="none"
+											viewBox="0 0 24 24"
+											stroke-width="1.5"
+											stroke="currentColor"
+											class="size-4"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+											/>
+										</svg>
+										<p class="text-stone-800 text-sm ml-1">已失敗</p>
+									{:else if punchIn.punchInEnable === 'Y' && punchIn.punchInManualType === 'Cancel'}
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											fill="none"
+											viewBox="0 0 24 24"
+											stroke-width="1.5"
+											stroke="currentColor"
+											class="size-4"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+											/>
+										</svg>
+										<p class="text-stone-800 text-sm ml-1">已取消</p>
+									{:else if punchIn.punchInEnable === 'N'}
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											fill="none"
+											viewBox="0 0 24 24"
+											stroke-width="1.5"
+											stroke="currentColor"
+											class="size-4"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												d="M15.182 16.318A4.486 4.486 0 0 0 12.016 15a4.486 4.486 0 0 0-3.198 1.318M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z"
+											/>
+										</svg>
 
-									<p class="text-stone-800 text-sm ml-1">已禁用</p>
-								{:else}
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										fill="none"
-										viewBox="0 0 24 24"
-										stroke-width="1.5"
-										stroke="currentColor"
-										class="size-4"
-									>
-										<path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
-										/>
-									</svg>
+										<p class="text-stone-800 text-sm ml-1">已禁用</p>
+									{:else}
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											fill="none"
+											viewBox="0 0 24 24"
+											stroke-width="1.5"
+											stroke="currentColor"
+											class="size-4"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+											/>
+										</svg>
 
-									<p class="text-stone-800 text-sm ml-1">錯誤</p>
-								{/if}
-							</Tooltip.Trigger>
-							<Tooltip.Content transition={fade} sideOffset={15}>
-								{#if punchIn.punchInEnable === 'Y' && punchIn.punchInManualType === ''}
-									<div class="bg-zinc-200">
-										<Tooltip.Arrow class="rounded-[2px] border-l border-t border-zinc-200" />
-									</div>
-									<div
-										class="flex items-center justify-center p-3 text-sm font-medium shadow-popover outline-none bg-zinc-200 rounded-lg"
-									>
-										執行時間 {dayjs().format('YYYY-MM-DD')} 15:00:00 起
-									</div>
-								{/if}
-							</Tooltip.Content>
-						</Tooltip.Root>
+										<p class="text-stone-800 text-sm ml-1">錯誤</p>
+									{/if}
+								</Tooltip.Trigger>
+								<Tooltip.Content forceMount sideOffset={15}>
+									{#snippet child({ wrapperProps, props, open })}
+										{#if open}
+											<div {...wrapperProps}>
+												<div {...props} transition:fade>
+													{#if punchIn.punchInEnable === 'Y' && punchIn.punchInManualType === ''}
+														<Tooltip.Arrow class="text-zinc-200" />
+														<div
+															class="flex items-center justify-center p-3 text-sm font-medium shadow-popover outline-hidden bg-zinc-200 rounded-lg"
+														>
+															執行時間 {dayjs().format('YYYY-MM-DD')} 15:00:00 起
+														</div>
+													{/if}
+												</div>
+											</div>
+										{/if}
+									{/snippet}
+								</Tooltip.Content>
+							</Tooltip.Root>
+						</Tooltip.Provider>
 					</div>
 					<div
 						class="px-2 py-2 flex flex-row justify-center items-center bg-zinc-200 rounded-lg ml-4"
@@ -283,72 +291,80 @@
 							</DropdownMenu.Trigger>
 							<DropdownMenu.Content
 								class="w-full max-w-[180px] rounded-xl bg-zinc-200 py-1.5 shadow-popover overflow-hidden"
-								transition={fade}
+								forceMount
 								sideOffset={15}
 							>
-								<DropdownMenu.Item
-									class="flex flex-row h-10 select-none items-center justify-start rounded-button py-3 pl-3 pr-1.5 text-sm hover:bg-zinc-300 active:bg-zinc-400 transition-all cursor-pointer"
-									on:click={() => handleDetailClick(punchIn.punchInId)}
-								>
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										viewBox="0 0 24 24"
-										fill="currentColor"
-										class="size-4"
-									>
-										<path
-											fill-rule="evenodd"
-											d="M7.502 6h7.128A3.375 3.375 0 0 1 18 9.375v9.375a3 3 0 0 0 3-3V6.108c0-1.505-1.125-2.811-2.664-2.94a48.972 48.972 0 0 0-.673-.05A3 3 0 0 0 15 1.5h-1.5a3 3 0 0 0-2.663 1.618c-.225.015-.45.032-.673.05C8.662 3.295 7.554 4.542 7.502 6ZM13.5 3A1.5 1.5 0 0 0 12 4.5h4.5A1.5 1.5 0 0 0 15 3h-1.5Z"
-											clip-rule="evenodd"
-										/>
-										<path
-											fill-rule="evenodd"
-											d="M3 9.375C3 8.339 3.84 7.5 4.875 7.5h9.75c1.036 0 1.875.84 1.875 1.875v11.25c0 1.035-.84 1.875-1.875 1.875h-9.75A1.875 1.875 0 0 1 3 20.625V9.375ZM6 12a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H6.75a.75.75 0 0 1-.75-.75V12Zm2.25 0a.75.75 0 0 1 .75-.75h3.75a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75ZM6 15a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H6.75a.75.75 0 0 1-.75-.75V15Zm2.25 0a.75.75 0 0 1 .75-.75h3.75a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75ZM6 18a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H6.75a.75.75 0 0 1-.75-.75V18Zm2.25 0a.75.75 0 0 1 .75-.75h3.75a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75Z"
-											clip-rule="evenodd"
-										/>
-									</svg>
-									<p class="flex items-center ml-2">查看細節</p>
-								</DropdownMenu.Item>
-								<DropdownMenu.Item
-									class="flex flex-row h-10 select-none items-center justify-start rounded-button py-3 pl-3 pr-1.5 text-sm hover:bg-zinc-300 active:bg-zinc-400 transition-all cursor-pointer"
-									on:click={() => handleChangePasswordClick(punchIn.punchInId)}
-								>
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										viewBox="0 0 24 24"
-										fill="currentColor"
-										class="size-4"
-									>
-										<path
-											fill-rule="evenodd"
-											d="M18.685 19.097A9.723 9.723 0 0 0 21.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 0 0 3.065 7.097A9.716 9.716 0 0 0 12 21.75a9.716 9.716 0 0 0 6.685-2.653Zm-12.54-1.285A7.486 7.486 0 0 1 12 15a7.486 7.486 0 0 1 5.855 2.812A8.224 8.224 0 0 1 12 20.25a8.224 8.224 0 0 1-5.855-2.438ZM15.75 9a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"
-											clip-rule="evenodd"
-										/>
-									</svg>
+								{#snippet child({ wrapperProps, props, open })}
+									{#if open}
+										<div {...wrapperProps}>
+											<div {...props} transition:fade>
+												<DropdownMenu.Item
+													class="flex flex-row h-10 select-none items-center justify-start rounded-button py-3 pl-3 pr-1.5 text-sm hover:bg-zinc-300 active:bg-zinc-400 transition-all cursor-pointer"
+													onSelect={() => handleDetailClick(punchIn.punchInId)}
+												>
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														viewBox="0 0 24 24"
+														fill="currentColor"
+														class="size-4"
+													>
+														<path
+															fill-rule="evenodd"
+															d="M7.502 6h7.128A3.375 3.375 0 0 1 18 9.375v9.375a3 3 0 0 0 3-3V6.108c0-1.505-1.125-2.811-2.664-2.94a48.972 48.972 0 0 0-.673-.05A3 3 0 0 0 15 1.5h-1.5a3 3 0 0 0-2.663 1.618c-.225.015-.45.032-.673.05C8.662 3.295 7.554 4.542 7.502 6ZM13.5 3A1.5 1.5 0 0 0 12 4.5h4.5A1.5 1.5 0 0 0 15 3h-1.5Z"
+															clip-rule="evenodd"
+														/>
+														<path
+															fill-rule="evenodd"
+															d="M3 9.375C3 8.339 3.84 7.5 4.875 7.5h9.75c1.036 0 1.875.84 1.875 1.875v11.25c0 1.035-.84 1.875-1.875 1.875h-9.75A1.875 1.875 0 0 1 3 20.625V9.375ZM6 12a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H6.75a.75.75 0 0 1-.75-.75V12Zm2.25 0a.75.75 0 0 1 .75-.75h3.75a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75ZM6 15a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H6.75a.75.75 0 0 1-.75-.75V15Zm2.25 0a.75.75 0 0 1 .75-.75h3.75a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75ZM6 18a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H6.75a.75.75 0 0 1-.75-.75V18Zm2.25 0a.75.75 0 0 1 .75-.75h3.75a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75Z"
+															clip-rule="evenodd"
+														/>
+													</svg>
+													<p class="flex items-center ml-2">查看細節</p>
+												</DropdownMenu.Item>
+												<DropdownMenu.Item
+													class="flex flex-row h-10 select-none items-center justify-start rounded-button py-3 pl-3 pr-1.5 text-sm hover:bg-zinc-300 active:bg-zinc-400 transition-all cursor-pointer"
+													onSelect={() => handleChangePasswordClick(punchIn.punchInId)}
+												>
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														viewBox="0 0 24 24"
+														fill="currentColor"
+														class="size-4"
+													>
+														<path
+															fill-rule="evenodd"
+															d="M18.685 19.097A9.723 9.723 0 0 0 21.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 0 0 3.065 7.097A9.716 9.716 0 0 0 12 21.75a9.716 9.716 0 0 0 6.685-2.653Zm-12.54-1.285A7.486 7.486 0 0 1 12 15a7.486 7.486 0 0 1 5.855 2.812A8.224 8.224 0 0 1 12 20.25a8.224 8.224 0 0 1-5.855-2.438ZM15.75 9a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"
+															clip-rule="evenodd"
+														/>
+													</svg>
 
-									<p class="flex items-center ml-2">更改密碼</p>
-								</DropdownMenu.Item>
-								{#if punchIn.punchInStatus === '' && punchIn.punchInManualType === ''}
-									<DropdownMenu.Item
-										class="flex flex-row h-10 select-none items-center justify-start rounded-button py-3 pl-3 pr-1.5 text-sm hover:bg-zinc-300 active:bg-zinc-400 transition-all cursor-pointer"
-										on:click={() => handleCancelClick(punchIn.punchInId)}
-									>
-										<svg
-											xmlns="http://www.w3.org/2000/svg"
-											viewBox="0 0 24 24"
-											fill="currentColor"
-											class="size-4"
-										>
-											<path
-												fill-rule="evenodd"
-												d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z"
-												clip-rule="evenodd"
-											/>
-										</svg>
+													<p class="flex items-center ml-2">更改密碼</p>
+												</DropdownMenu.Item>
+												{#if punchIn.punchInStatus === '' && punchIn.punchInManualType === ''}
+													<DropdownMenu.Item
+														class="flex flex-row h-10 select-none items-center justify-start rounded-button py-3 pl-3 pr-1.5 text-sm hover:bg-zinc-300 active:bg-zinc-400 transition-all cursor-pointer"
+														onSelect={() => handleCancelClick(punchIn.punchInId)}
+													>
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															viewBox="0 0 24 24"
+															fill="currentColor"
+															class="size-4"
+														>
+															<path
+																fill-rule="evenodd"
+																d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z"
+																clip-rule="evenodd"
+															/>
+														</svg>
 
-										<p class="flex items-center ml-2">取消執行</p>
-									</DropdownMenu.Item>
-								{/if}
+														<p class="flex items-center ml-2">取消執行</p>
+													</DropdownMenu.Item>
+												{/if}
+											</div>
+										</div>
+									{/if}
+								{/snippet}
 							</DropdownMenu.Content>
 						</DropdownMenu.Root>
 					</div>
